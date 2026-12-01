@@ -17,3 +17,4 @@ jobs:
           trap 'kill $server' EXIT
           for i in {1..20}; do curl -fsS http://127.0.0.1:8000/ >/dev/null && break; sleep 1; done
           node tests/browser-smoke.mjs
+          node tests/browser-expiry.mjs
