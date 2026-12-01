@@ -44,6 +44,8 @@ To run the browser suite, leave the local server running and use:
 npm install --no-save --package-lock=false playwright@1.56.1
 npx playwright install chromium
 node tests/browser-smoke.mjs
+node tests/browser-expiry.mjs
+node tests/browser-persistence.mjs
 ```
 
 The [browser CI workflow](.github/workflows/browser.yml) lists all browser checks, including any additional regression scripts. On Linux, Playwright may require `npx playwright install --with-deps chromium`.
