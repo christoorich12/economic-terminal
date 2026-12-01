@@ -14,5 +14,22 @@ try{
    const tab=page.locator('#wspTabsList [data-id="'+id+'"]');await tab.click();
    assert.ok(await tab.evaluate(el=>el.classList.contains('active')),id+' tab activates');
  }
+ // Exercise the real CDN parser/sanitizer pair in the browser, not just mocks.
+ const markdown = await page.evaluate(async () => {
+   const {renderMarkdown} = await import('/terminal/research/research-markdown.js');
+   const host = document.createElement('div');
+   host.innerHTML = renderMarkdown('**safe** <img src=x onerror="alert(1)"><script>alert(1)</script> [unsafe](javascript:alert(1))');
+   return {
+     dependenciesLoaded: !!(window.marked && window.DOMPurify),
+     formatted: host.querySelector('strong')?.textContent,
+     scripts: host.querySelectorAll('script,iframe,object,embed').length,
+     unsafeAttributes: [...host.querySelectorAll('*')].flatMap(el => [...el.attributes])
+       .filter(attr => /^on/i.test(attr.name) || /^(?:javascript|vbscript):/i.test(attr.value)).length,
+   };
+ });
+ assert.equal(markdown.dependenciesLoaded,true,'real markdown dependencies loaded');
+ assert.equal(markdown.formatted,'safe');
+ assert.equal(markdown.scripts,0);
+ assert.equal(markdown.unsafeAttributes,0);
  assert.deepEqual(privateRequests,[]);assert.deepEqual(errors,[]);
 }finally{await browser.close();}
