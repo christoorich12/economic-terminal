@@ -74,6 +74,8 @@ export function saveNow(state) {
 }
 
 export function clear() {
+  clearTimeout(_saveTimer);
+  _saveTimer = null;
   try { localStorage.removeItem(accountStorageKey(STORAGE_KEY)); } catch { /* best-effort */ }
 }
 
