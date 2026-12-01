@@ -30,6 +30,9 @@ export function expiryCloseMs(expiry) {
   // Instrument-specific AM settlement and holiday calendars are not modeled.
   if (!/^\d{4}-\d{2}-\d{2}$/.test(expiry)) throw new Error('Invalid expiry');
   const nominal = new Date(expiry + 'T16:00:00Z');
+  if (Number.isNaN(nominal.getTime()) || nominal.toISOString().slice(0, 10) !== expiry) {
+    throw new Error('Invalid expiry');
+  }
   const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York',
     year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', hourCycle: 'h23',
   }).formatToParts(nominal);
