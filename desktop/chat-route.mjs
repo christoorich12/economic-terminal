@@ -1,0 +1,1 @@
+export function openCentralChat(){alert('Messaging is not included in the standalone demo.');}

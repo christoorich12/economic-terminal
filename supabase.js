@@ -1,0 +1,1 @@
+import {demoSession} from './auth.js';export const supabase={auth:{async getSession(){return {data:{session:demoSession}};},async getUser(){return {data:{user:demoSession.user}};},async signOut(){return {error:null};},onAuthStateChange(){return {data:{subscription:{unsubscribe(){}}}};}}};

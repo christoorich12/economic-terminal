@@ -1,0 +1,19 @@
+/* Financial interface font policy:
+   macOS/iOS: use native San Francisco via Apple system font APIs.
+   Windows/Linux/ChromeOS: use Inter, a commercially usable OFL 1.1 font.
+   Apple SF Pro Display OTF files are NOT redistributed or served. */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400..800&display=swap");
+:root{
+  --ui-font:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",system-ui,sans-serif;
+  --ui-mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  --ui-serif:ui-serif,Georgia,"Times New Roman",serif;
+  --text-scale:1;
+  font-family:var(--ui-font);
+  font-optical-sizing:auto;
+  font-synthesis:none;
+}
+html,body,button,input,select,textarea,option,output,label,summary {
+  font-family:var(--ui-font);
+}
+body :where(h1,h2,h3,h4,h5,h6,p,small,li,td,th) {font-family:var(--ui-font)}
+code,pre,kbd,samp,.cm-editor,.cm-content,.cm-line {font-family:var(--ui-mono)}

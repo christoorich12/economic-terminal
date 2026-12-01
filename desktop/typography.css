@@ -1,0 +1,108 @@
+/* Financial typography roles. System fonts are chosen by each user's platform.
+   Numeric values are CSS pixels; native macOS point sizes are not equivalent. */
+:root{
+  --text-scale:1;
+  --readable-scale:1;
+  --type-body:clamp(15px,calc(15px * var(--readable-scale)),30px);
+  --type-controls:clamp(14px,calc(14px * var(--readable-scale)),28px);
+  --type-secondary:clamp(13px,calc(13px * var(--readable-scale)),26px);
+  --type-caption:clamp(12px,calc(12px * var(--readable-scale)),24px);
+}
+body,button,input,select,textarea{font-synthesis:none}
+body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+button,input,select,textarea{font-family:var(--ui-font,system-ui,sans-serif)}
+/* Desktop chrome; let long content wrap without overlapping controls. */
+#desktop .settings-body{font-size:var(--type-body);background:var(--surface,rgba(247,248,251,.94));color:var(--text,#292d38);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+#desktop .settings-header h1{font-size:clamp(20px,calc(20px * var(--readable-scale)),38px);font-weight:700;line-height:1.2}
+#desktop .setting-row{font-size:var(--type-controls);gap:12px}
+#desktop .setting-row>div:first-child{min-width:0;overflow-wrap:anywhere}
+#desktop .setting-row strong{font-size:var(--type-controls);font-weight:650;line-height:1.32}
+#desktop .setting-row p{font-size:var(--type-secondary);line-height:1.45}
+#desktop .settings-label{font-size:var(--type-caption);font-weight:700}
+#desktop .settings-body .mac-button,#desktop .settings-body select,#desktop .settings-body input{font-size:var(--type-controls);font-weight:600;min-height:35px}
+#desktop .setting-range{flex-wrap:wrap;min-width:min(180px,100%)}
+#desktop .setting-range output{font-size:var(--type-secondary);min-width:40px;text-align:right}
+#desktop .settings-body .settings-section{min-width:0}
+#desktop .window-titlebar{min-height:clamp(28px,calc(23px * var(--readable-scale)),46px);height:auto}
+#desktop .window-title{font-size:clamp(13px,calc(13px * var(--readable-scale)),22px);line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#desktop #menu-bar,#desktop .menu-popup{font-size:clamp(13px,calc(13px * var(--readable-scale)),19px)}
+#desktop .menu-popup button,#desktop .menu-popup a{min-height:clamp(28px,calc(27px * var(--readable-scale)),45px)}
+@container (max-width:420px){
+  #desktop .setting-row{align-items:flex-start;flex-direction:column;gap:9px}
+  #desktop .setting-row .setting-range{width:100%}
+}
+@media (max-width:600px){
+  #desktop .settings-body{padding:14px}
+  #desktop .setting-row{flex-wrap:wrap}
+}
+/* Finder/native account content. Keep existing color/appearance rules intact. */
+#shell{font-size:var(--type-body)}
+#shell .nav-link,#shell .brand,#shell .breadcrumb,#shell .list-row,#shell td{font-size:var(--type-controls);line-height:1.4}
+#shell th,#shell .stat-label,#shell .badge,#shell .nav-label,#shell .subtitle,#shell .sidebar-bottom{font-size:var(--type-secondary)}
+#shell .button,#shell input,#shell select,#shell textarea,#shell .tabs button{font-size:var(--type-controls);font-weight:550}
+#shell table{font-size:var(--type-controls)}
+#shell .finder,.finder{font-size:var(--type-controls)}
+.finder-sidebar button,.finder-toolbar button,.finder-content button,.finder-table td,.finder-table th{font-size:var(--type-controls);line-height:1.3}
+.finder-status,.finder-storage,.finder-section-label{font-size:var(--type-caption)}
+/* Code editor chrome scales independently of code editing font preferences. */
+#workspace .titlebar,#workspace .explorer,#workspace .toolbar,#workspace .breadcrumbs,#workspace .file-tabs,#workspace .panel-header{font-size:var(--type-controls)}
+#workspace .explorer-heading,#workspace .folder-heading,#workspace .runtime-card,#workspace .explorer-footnote,#workspace .statusbar{font-size:var(--type-secondary)}
+#workspace .toolbar button,#workspace .toolbar select,#workspace .explorer-actions button{font-size:var(--type-controls);font-weight:550;min-height:28px}
+#workspace .toolbar,#workspace .titlebar{min-height:clamp(40px,calc(36px * var(--readable-scale)),68px);height:auto}
+#workspace{grid-template-rows:minmax(40px,auto) minmax(0,1fr) minmax(25px,auto)}
+/* Calculator text is an interface, not a monospace coding surface. */
+.calculator .calc-toolbar,.calculator .calc-error,.calculator #calc-error,.calculator .history-note{font-size:var(--type-secondary)}
+.calculator .mode-menu button,.calculator .history-entry{font-size:var(--type-controls)}
+/* Messages — macOS-like hierarchy with readable body and compact contact header. */
+#messages-app{font-size:var(--type-body)}
+#messages-app .sidebar-toolbar h1{font-size:clamp(20px,calc(20px * var(--readable-scale)),36px);font-weight:700}
+#messages-app .conversation-name{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--type-controls);font-weight:650}
+#messages-app .conversation-preview,#messages-app .conversation-time,#messages-app .conversation-label,#sidebar-status{font-size:var(--type-secondary);line-height:1.35}
+#messages-app .message-bubble{font-size:var(--type-body);line-height:1.4;padding:9px 14px;border-radius:18px;font-weight:450}
+#messages-app .message-time,#messages-app .day-marker,#messages-app .message-sender,#messages-app .message-reply,#composer-status{font-size:var(--type-caption)}
+#messages-app #message-input{font-size:var(--type-body);min-height:38px;line-height:1.35}
+#messages-app .message-actions button{font-size:var(--type-caption)}
+#messages-app .thread-header{display:flex;position:relative;justify-content:flex-start;align-items:center;gap:8px;min-height:56px;height:auto;padding:7px 13px}
+#messages-app #thread-avatar{display:flex;position:static;top:auto;left:auto;transform:none;flex:none}
+#messages-app .thread-header .avatar{width:35px;height:35px}
+#messages-app .thread-heading{position:static;top:auto;left:auto;transform:none;min-width:0;flex:1 1 auto;max-width:none;pointer-events:none;text-align:left}
+#messages-app .thread-heading h2{display:block;max-width:100%;padding:0;margin:0;background:none;font-size:var(--type-controls);font-weight:700;line-height:1.22;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#messages-app .thread-header .glyph-button{flex:none;width:32px;height:32px;min-width:32px}
+#messages-app #connection-status{position:static;flex:none;font-size:var(--type-caption);min-width:0}
+#messages-app .thread-header .thread-heading p{display:none}
+#messages-app .message-row{max-width:min(82%,680px)}
+#messages-app .message-row .message-bubble::before{
+  content:'';position:absolute;bottom:0;left:-7px;width:15px;height:16px;
+  background:var(--chat-bubble);border-radius:0 0 13px 0
+}
+#messages-app .message-row .message-bubble::after{
+  content:'';position:absolute;bottom:0;left:-9px;width:8px;height:17px;
+  background:var(--chat-bg);border-radius:0 0 13px 0
+}
+#messages-app .message-row.mine .message-bubble::before{left:auto;right:-7px;background:#087bf6;border-radius:0 0 0 13px}
+#messages-app .message-row.mine .message-bubble::after{left:auto;right:-9px;border-radius:0 0 0 13px}
+#messages-app .message-row.grouped-after .message-bubble::before,
+#messages-app .message-row.grouped-after .message-bubble::after{content:none!important;display:none!important}
+#messages-app .message-row.grouped-before.grouped-after .message-bubble{border-radius:14px}
+#messages-app .message-bubble{isolation:isolate}
+@media(max-width:700px){
+ #messages-app .thread-header{padding:7px 9px;gap:5px}
+ #messages-app .thread-header #back-conversations{position:static;display:grid;top:auto;left:auto}
+ #messages-app #connection-status{display:none}
+ #messages-app .thread-header .glyph-button{width:30px;min-width:30px}
+ #messages-app .thread-header .avatar{width:30px;height:30px}
+ #messages-app .message-row{max-width:92%}
+}
+
+/* Terminal's compact panels keep their own data-dense design, with a readable control floor. */
+body:has(.row-nav) .row-nav{min-height:clamp(24px,calc(22px * var(--readable-scale)),39px);height:auto;font-size:var(--type-caption);gap:4px}
+body:has(.row-nav) .row-price{min-height:clamp(22px,calc(20px * var(--readable-scale)),36px);height:auto;font-size:var(--type-caption);overflow-x:auto;white-space:nowrap}
+body:has(.row-nav) .row-act{min-height:clamp(26px,calc(24px * var(--readable-scale)),44px);height:auto}
+body:has(.row-nav) .wsp-ctbtn{font-size:var(--type-caption);line-height:1.25}
+body:has(.row-nav) .wsp-pbtn{min-width:24px;min-height:24px}
+
+/* Overrides the two-column rule in chat/experience.css at narrow widths. */
+@media(max-width:600px){
+  #messages-app,#messages-app.thread-open{width:100%;min-width:0;grid-template-columns:minmax(0,1fr)}
+  #messages-app.thread-open .conversation-content{width:100%;min-width:0}
+}

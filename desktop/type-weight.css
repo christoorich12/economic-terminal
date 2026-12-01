@@ -1,0 +1,71 @@
+/* Financial Desktop: weight is applied only to body copy and calendar dates.
+   Original = 0; Fuller = 0.32 CSS px; Extra bold = 0.62 CSS px.
+   Headings, window titles, contact names, weekday headings, icons and chart
+   data are intentionally excluded. Never inherit stroke from body/html. */
+:root { --financial-body-ink: 0px; }
+html[data-financial-text-weight="1"] { --financial-body-ink: .32px; }
+html[data-financial-text-weight="2"] { --financial-body-ink: .62px; }
+
+/* Chat: message bodies, conversation previews, and their supporting text. */
+html[data-financial-text-weight="1"] #messages-app :is(
+  .message-bubble,.conversation-preview,.message-reply,.message-time,
+  .conversation-time,.message-sender,.day-marker,#composer-status,
+  #sidebar-status,#message-input
+),
+html[data-financial-text-weight="2"] #messages-app :is(
+  .message-bubble,.conversation-preview,.message-reply,.message-time,
+  .conversation-time,.message-sender,.day-marker,#composer-status,
+  #sidebar-status,#message-input
+) {
+  -webkit-text-stroke-width: var(--financial-body-ink);
+  -webkit-text-stroke-color: currentColor;
+}
+/* Body weights complement fine ink. Preserve the independent text-size setting. */
+html[data-financial-text-weight="1"] #messages-app :is(.message-bubble,#message-input) {font-weight:540}
+html[data-financial-text-weight="2"] #messages-app :is(.message-bubble,#message-input) {font-weight:600}
+html[data-financial-text-weight="1"] #messages-app :is(.conversation-preview,.message-reply,.message-time,.conversation-time,.message-sender,.day-marker,#composer-status,#sidebar-status) {font-weight:560}
+html[data-financial-text-weight="2"] #messages-app :is(.conversation-preview,.message-reply,.message-time,.conversation-time,.message-sender,.day-marker,#composer-status,#sidebar-status) {font-weight:640}
+
+/* Calendar: date digits ONLY. Not weekdays, month heading or navigation. */
+html[data-financial-text-weight="1"] .calendar-days button,
+html[data-financial-text-weight="2"] .calendar-days button {
+  -webkit-text-stroke-width: var(--financial-body-ink);
+  -webkit-text-stroke-color: currentColor;
+}
+html[data-financial-text-weight="1"] .calendar-days button {font-weight:550}
+html[data-financial-text-weight="2"] .calendar-days button {font-weight:650}
+
+/* Body copy in the rest of the desktop and embedded applications, excluding
+   app names, headers, buttons, code and numeric trading grids. */
+html[data-financial-text-weight="1"] :is(
+  #desktop .setting-row p,#desktop .cc-note,
+  #shell .subtitle,#shell .stat-note,#shell .empty-state p,
+  .finder-status,.finder-storage,.finder-empty p,
+  .clock-widget>small,.notification-card p,
+  .workspace .explorer-footnote,.workspace .runtime-card p,
+  .calculator .calc-error,.calculator .history-note
+),
+html[data-financial-text-weight="2"] :is(
+  #desktop .setting-row p,#desktop .cc-note,
+  #shell .subtitle,#shell .stat-note,#shell .empty-state p,
+  .finder-status,.finder-storage,.finder-empty p,
+  .clock-widget>small,.notification-card p,
+  .workspace .explorer-footnote,.workspace .runtime-card p,
+  .calculator .calc-error,.calculator .history-note
+) {
+  -webkit-text-stroke-width: var(--financial-body-ink);
+  -webkit-text-stroke-color: currentColor;
+  font-weight:var(--financial-secondary-weight,550);
+}
+
+/* Explicit header and graphic protection, including any inherited legacy
+   text-stroke rules from third-party app styles. */
+html[data-financial-text-weight] :is(
+  h1,h2,h3,h4,h5,h6,.conversation-name,.thread-heading,
+  .sidebar-toolbar,.calendar-title,.calendar-days .weekday,
+  .clock-widget>span,.clock-widget>strong,.window-title,.settings-label,
+  .glyph-button,.icon-button,.zu-icon,.cm-editor,.cm-content,
+  pre,code,kbd,samp,svg,svg *
+) {
+  -webkit-text-stroke-width:0;
+}

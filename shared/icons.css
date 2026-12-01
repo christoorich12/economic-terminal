@@ -1,0 +1,8 @@
+/* Shared vector controls: inherits text color, theme and hover states. */
+.zu-icon{display:inline-block;flex:none;vertical-align:middle;pointer-events:none;overflow:visible}
+.zu-icon-only{display:inline-flex;align-items:center;justify-content:center}
+.zu-icon-label{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.wsp-pbtn.zu-icon-only .zu-icon{width:14px;height:14px}
+.wsp-ctbtn.zu-icon-label .zu-icon{width:13px;height:13px}
+.message-actions .zu-icon{width:14px;height:14px}
+.glyph-button .zu-icon{width:17px;height:17px}

@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'none'; img-src 'self' data: blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Financial Terminal</title>
+<link rel="icon" href="/assets/demo-logo.svg" type="image/svg+xml">
+<style>body{visibility:hidden;}</style>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/terminal/workspace/theme.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<!-- Research workspace: markdown parsing (marked) + HTML sanitization (DOMPurify) for
+     Notebook/Research Reader content — see research-markdown.js. -->
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.4.17/dist/purify.min.js"></script>
+<link rel="stylesheet" href="/terminal/styles.css">
+<link rel="stylesheet" href="/desktop/native-ui.css?v=compact-6">
+
+<link rel="stylesheet" href="/desktop/system-fonts.css?v=font-body-18">
+<link rel="stylesheet" href="/shared/icons.css?v=1">
+<script type="module" src="/shared/icons.mjs?v=2"></script>
+<link rel="stylesheet" href="/desktop/typography.css?v=typography-16">
+<link rel="stylesheet" href="/desktop/type-weight.css?v=font-body-18">
+<link rel="stylesheet" href="/terminal/header-layout.css?v=standalone-2">
+</head>
+<body>
+
+<!-- NAV ROW -->
+<div class="row-nav">
+  <div class="nav-history" style="color:var(--orange);font-size:12px;"><span onclick="history.back()" style="cursor:pointer;padding:0 3px;border:1px solid #333;line-height:16px;">&lt;</span><span onclick="history.forward()" style="cursor:pointer;padding:0 3px;border:1px solid #333;line-height:16px;">&gt;</span></div>
+  <div class="nav-brand">FINANCIAL TERMINAL</div>
+  <div class="nav-spacer"></div>
+  <div class="nav-right">
+    <span><span class="nav-dot" id="mkt-dot"></span><span id="mkt-status">LOADING</span></span>
+    <span class="nav-divider" aria-hidden="true">|</span>
+    <span class="nav-username" id="nav-user">—</span><span id="cmd-clk" class="nav-clock">--:--:-- ET</span>
+    <span class="nav-divider" aria-hidden="true">|</span>
+    <span class="nav-gear" onclick="openSettings()" title="Settings">⚙</span>
+    <span class="nav-logout" onclick="doLogout()">SIGN OUT</span>
+  </div>
+</div>
+
+<!-- PRICE BAR -->
+<div class="row-price">
+
+  <span class="pb-lbl">SPX</span><span id="pb-spx" class="p">—</span><span class="pb-sep">|</span>
+  <span class="pb-lbl">NDX</span><span id="pb-ndx">—</span><span class="pb-sep">|</span>
+  <span class="pb-lbl">VIX</span><span id="pb-vix">—</span><span class="pb-sep">|</span>
+  <span class="pb-lbl">DXY</span><span id="pb-dxy">—</span><span class="pb-sep">|</span>
+  <span class="pb-lbl">BTC</span><span id="pb-btc">—</span><span class="pb-sep">|</span>
+  <span class="pb-lbl">GOLD</span><span id="pb-gold">—</span><span class="pb-sep">|</span>
+  <span class="pb-lbl">OIL</span><span id="pb-oil">—</span>
+  <span style="width:1px;margin-left:auto;"></span>
+</div>
+
+<!-- ACTION BAR -->
+<div class="row-act" id="actionBar">
+
+  <div class="act-btn" id="act-actions" onclick="_actToggle('actions')">
+    <span class="act-n">95)</span>Actions<span class="act-arr">▾</span>
+    <div class="act-menu" id="act-menu-actions">
+      <div class="act-mi" onclick="_actRefresh()"><span class="act-mi-n">F5</span>Refresh Data</div>
+
+      </div>
+  </div>
+
+  <div class="act-btn" id="act-output" onclick="_actToggle('output')">
+    <span class="act-n">97)</span>Output<span class="act-arr">▾</span>
+    <div class="act-menu" id="act-menu-output">
+      <div class="act-mi" onclick="_actPrint()"><span class="act-mi-n">Pr</span>Print View</div>
+      <div class="act-mi" onclick="_actExportCSV()"><span class="act-mi-n">Cv</span>Export Watchlist CSV</div>
+      <div class="act-sep"></div>
+      <div class="act-mi" onclick="_actCopyURL()"><span class="act-mi-n">Cu</span>Copy Page URL</div>
+    </div>
+  </div>
+
+  <div class="act-btn" id="act-settings" onclick="_actToggle('settings')">
+    <span class="act-n">98)</span>Settings<span class="act-arr">▾</span>
+    <div class="act-menu" id="act-menu-settings">
+      <div class="act-sep"></div>
+
+      <div class="act-mi" onclick="_actLogout()"><span class="act-mi-n">Lo</span>Sign Out</div>
+    </div>
+  </div>
+
+  <div class="act-btn" id="act-export" onclick="_actToggle('export')">
+    <span class="act-n">99)</span>Export<span class="act-arr">▾</span>
+    <div class="act-menu" id="act-menu-export">
+      <div class="act-mi" onclick="_actExportCSV()"><span class="act-mi-n">Wl</span>Watchlist → CSV</div>
+      <div class="act-mi" onclick="_actExportJSON()"><span class="act-mi-n">Js</span>Quotes → JSON</div>
+      <div class="act-sep"></div>
+      <div class="act-mi" onclick="_actPrint()"><span class="act-mi-n">Pf</span>Save as PDF</div>
+    </div>
+  </div>
+
+  <div class="act-right" id="act-stream-badge">SIMULATED DATA</div>
+</div>
+
+<!-- TICKER -->
+<div class="row-ticker">
+  <div class="tk-lbl">DEMO</div>
+  <div class="tk-scroll"><div class="tk-inner" id="tkInner"></div></div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+<!-- CONTENT -->
+<div class="tc" id="tcHome">
+
+<!-- ═══ PANE: DASHBOARD (legacy shell — content below is reparented into the new
+     workspace panel system by terminal/shared/legacy-tools.js; this pane
+     itself is never made active anymore) ═══ -->
+<div class="pane" id="pane-dashboard">
+ <div id="blk-market-indices" style="display:flex;flex-direction:column;height:100%;min-height:0;">
+  <div class="ph">MARKET INDICES <span class="ph-r" id="idx-src"></span></div>
+  <div class="dcol-body">
+   <div id="idx-list">
+    <div class="idx-row"><span class="idx-sym">SPX</span><span class="idx-nm">S&amp;P 500</span><span class="idx-p" id="i-spx-p">—</span><span class="idx-c" id="i-spx-c">—</span><span class="idx-pct" id="i-spx-pc">—</span></div>
+    <div class="idx-row"><span class="idx-sym">NDX</span><span class="idx-nm">NASDAQ 100</span><span class="idx-p" id="i-ndx-p">—</span><span class="idx-c" id="i-ndx-c">—</span><span class="idx-pct" id="i-ndx-pc">—</span></div>
+    <div class="idx-row"><span class="idx-sym">DJI</span><span class="idx-nm">Dow Jones</span><span class="idx-p" id="i-dji-p">—</span><span class="idx-c" id="i-dji-c">—</span><span class="idx-pct" id="i-dji-pc">—</span></div>
+    <div class="idx-row"><span class="idx-sym">RUT</span><span class="idx-nm">Russell 2000</span><span class="idx-p" id="i-rut-p">—</span><span class="idx-c" id="i-rut-c">—</span><span class="idx-pct" id="i-rut-pc">—</span></div>
+    <div class="idx-row"><span class="idx-sym">VIX</span><span class="idx-nm">Volatility</span><span class="idx-p" id="i-vix-p">—</span><span class="idx-c" id="i-vix-c">—</span><span class="idx-pct" id="i-vix-pc">—</span></div>
+    <div class="idx-row"><span class="idx-sym">DXY</span><span class="idx-nm">US Dollar</span><span class="idx-p" id="i-dxy-p">—</span><span class="idx-c" id="i-dxy-c">—</span><span class="idx-pct" id="i-dxy-pc">—</span></div>
+    <div class="idx-row"><span class="idx-sym">BTC</span><span class="idx-nm">Bitcoin</span><span class="idx-p" id="i-btc-p">—</span><span class="idx-c" id="i-btc-c">—</span><span class="idx-pct" id="i-btc-pc">—</span></div>
+    <div class="idx-row"><span class="idx-sym">GC</span><span class="idx-nm">Gold</span><span class="idx-p" id="i-gc-p">—</span><span class="idx-c" id="i-gc-c">—</span><span class="idx-pct" id="i-gc-pc">—</span></div>
+    <div class="idx-row"><span class="idx-sym">CL</span><span class="idx-nm">Crude Oil</span><span class="idx-p" id="i-cl-p">—</span><span class="idx-c" id="i-cl-c">—</span><span class="idx-pct" id="i-cl-pc">—</span></div>
+   </div>
+  </div>
+ </div>
+ <div id="blk-sector-strength" style="display:flex;flex-direction:column;height:100%;min-height:0;">
+  <div class="ph">SECTOR STRENGTH <span class="ph-r">11 Sectors</span></div>
+  <div class="dcol-body" id="d-sectors"><div class="loading-msg">Loading sector data...</div></div>
+ </div>
+ <div id="blk-news-dashboard" style="display:flex;flex-direction:column;height:100%;min-height:0;">
+  <div class="ph">FINANCIAL INTELLIGENCE <span style="display:flex;align-items:center;gap:5px;"><span id="news-src-lbl" class="ph-r">Loading...</span><span id="news-ctrl" style="display:flex;gap:3px;"></span></span></div>
+  <div class="dcol-body" id="d-news"><div class="loading-msg">Loading news...</div></div>
+ </div>
+ <div id="blk-top-movers" style="display:flex;flex-direction:column;height:100%;min-height:0;">
+  <div class="ph">TOP MOVERS <span class="ph-r" id="mv-src"></span></div>
+  <div class="dtop-body" id="d-movers"><div class="loading-msg">Loading...</div></div>
+ </div>
+ <div id="blk-live-broadcast" style="display:flex;flex-direction:column;height:100%;min-height:0;">
+  <div class="ph ph-red"><span><span class="video-dot-live"></span>MARKET BROADCAST (UNAVAILABLE)</span><span class="ph-r">Bloomberg TV</span></div>
+  <div class="video-wrap">
+   <div class="video-area">
+    <div>External feed disabled in demo.</div>
+   </div>
+   <div class="video-lower">
+    <span style="color:#ff4444;font-weight:700;">&#9679; LIVE</span>
+    <span id="video-ticker" style="color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:calc(100% - 60px);">Loading market data...</span>
+   </div>
+   <div class="video-ctrl">
+    <span><span class="video-dot-live"></span>SIMULATED</span><span>HD</span><span style="color:#333;">|</span>
+    <span>AUDIO</span><span style="color:#333;">|</span><span>CAPTION</span>
+   </div>
+  </div>
+ </div>
+ <div id="blk-econ-calendar" style="display:flex;flex-direction:column;height:100%;min-height:0;overflow:hidden;">
+  <div class="ph">ECONOMIC CALENDAR <span class="ph-r">Events &amp; Releases</span></div>
+  <div class="dcol-body">
+   <div class="cal-nav">
+    <button class="cal-btn" onclick="calPrev()">&lsaquo; PREV</button>
+    <div class="cal-title" id="cal-title">— 2026</div>
+    <button class="cal-btn" onclick="calNext()">NEXT &rsaquo;</button>
+   </div>
+   <div class="cal-dow"><div>SUN</div><div>MON</div><div>TUE</div><div>WED</div><div>THU</div><div>FRI</div><div>SAT</div></div>
+   <div id="cal-grid" class="cal-grid"></div>
+   <div id="cal-detail" style="display:none;border-top:1px solid #1a1a1a;"></div>
+  </div>
+ </div>
+ <div id="blk-opex-calendar" style="display:flex;flex-direction:column;height:100%;min-height:0;">
+  <div class="ph">OPEX CALENDAR <span class="ph-r">Options Expiry</span></div>
+  <div style="flex:1;overflow-y:auto;min-height:0;" id="opex-body">
+   <div class="loading-msg">Generating OPEX dates...</div>
+  </div>
+ </div>
+</div>
+
+<!-- ═══ PANE: MARKETS (legacy shell — Watchlist content below is reparented into
+     the new Markets workspace by terminal/shared/legacy-tools.js) ═══ -->
+<div class="pane" id="pane-markets">
+ <div id="blk-watchlist" style="display:flex;flex-direction:column;height:100%;min-height:0;">
+  <div class="ph">WATCHLIST <span class="ph-r" id="wl-src">SIMULATED</span></div>
+  <div class="mkts-body">
+   <table class="wl">
+    <thead><tr><th>Symbol</th><th>Name</th><th>Price</th><th>Change</th><th>% Chg</th><th>Volume</th><th>52W H</th><th>52W L</th></tr></thead>
+    <tbody id="wl-body"><tr><td colspan="8" class="loading-msg">Loading live quotes...</td></tr></tbody>
+   </table>
+  </div>
+ </div>
+</div>
+
+<!-- ═══ PANE: OPTIONS ═══ -->
+<div class="pane" id="pane-options">
+ <div class="opt-tb">
+  <span style="color:var(--text3);font-size:10px;">SYMBOL:</span>
+  <input class="chart-sin" id="opt-sym" type="text" value="SPY" placeholder="SPY" autocomplete="off" maxlength="20" spellcheck="false">
+  <button class="go-btn" onclick="loadOptExp()">LOAD CHAIN</button>
+  <span style="color:var(--text3);font-size:9px;margin-left:8px;">EXPIRY:</span>
+  <select id="opt-exp" style="background:#000;border:1px solid #333;color:var(--orange);font-family:inherit;font-size:10px;height:20px;outline:none;padding:0 4px;" onchange="loadOptChain()"></select>
+  <span style="margin-left:auto;color:var(--text2);font-size:9px;" id="opt-und-lbl">Underlying: —</span>
+  <span id="opt-src" class="src-badge" style="margin-left:8px;"></span>
+ </div>
+ <div class="opt-body">
+  <div class="opt-wrap">
+   <div style="background:#080808;">
+    <div class="ph" style="font-size:9px;">CALLS</div>
+    <div class="opt-hdr"><span>OI</span><span>Vol</span><span>IV</span><span>Bid</span><span>Ask</span><span>Last</span></div>
+    <div id="opt-calls"></div>
+   </div>
+   <div style="background:#050505;">
+    <div class="opt-sk-hdr">STRIKE</div>
+    <div id="opt-strikes"></div>
+   </div>
+   <div style="background:#080808;">
+    <div class="ph" style="font-size:9px;justify-content:flex-end;">PUTS</div>
+    <div class="opt-hdr"><span>OI</span><span>Vol</span><span>IV</span><span>Bid</span><span>Ask</span><span>Last</span></div>
+    <div id="opt-puts"></div>
+   </div>
+  </div>
+ </div>
+</div>
+
+<!-- ═══ PANE: MACRO ═══ -->
+<div class="pane" id="pane-macro">
+ <div style="flex:1;overflow-y:auto;">
+  <div class="ph">MACRO DASHBOARD <span class="ph-r">Global Economic Intelligence</span></div>
+  <div class="mac-stats">
+   <div class="mac-stat"><div class="mac-lbl">US GDP Growth</div><div class="mac-val ora">2.8%</div><div class="mac-sub">QoQ Annualized</div></div>
+   <div class="mac-stat"><div class="mac-lbl">CPI Inflation</div><div class="mac-val n">3.2%</div><div class="mac-sub">YoY — May 2026</div></div>
+   <div class="mac-stat"><div class="mac-lbl">Unemployment</div><div class="mac-val p">4.0%</div><div class="mac-sub">May 2026</div></div>
+   <div class="mac-stat"><div class="mac-lbl">Fed Funds Rate</div><div class="mac-val ora">5.25%</div><div class="mac-sub">Target Range Upper</div></div>
+   <div class="mac-stat"><div class="mac-lbl">Core PCE</div><div class="mac-val n">2.8%</div><div class="mac-sub">YoY — Apr 2026</div></div>
+  </div>
+  <div class="mac-2col">
+   <div class="mac-panel"><div class="ph" style="font-size:10px;">YIELD CURVE <span class="ph-r" id="yield-src">Loading sample yields...</span></div><div class="mac-chart"><canvas id="yieldCh"></canvas></div></div>
+   <div class="mac-panel"><div class="ph" style="font-size:10px;">CPI TREND <span class="ph-r">12-Month Rolling</span></div><div class="mac-chart"><canvas id="cpiCh"></canvas></div></div>
+  </div>
+  <div class="mac-3col">
+   <div style="background:#090909;">
+    <div class="ph" style="font-size:10px;">TREASURY YIELDS <span class="ph-r" id="y-src-lbl"><span style="color:var(--pos);">LIVE</span></span></div>
+    <div id="yield-tbl">
+     <div class="rate-row"><span class="rate-t">3M</span><span class="rate-v" id="y-3m">—</span><span class="rate-c" id="y-3m-c">—</span></div>
+     <div class="rate-row"><span class="rate-t">6M</span><span class="rate-v" id="y-6m">—</span><span class="rate-c" id="y-6m-c">—</span></div>
+     <div class="rate-row"><span class="rate-t">2Y</span><span class="rate-v" id="y-2y">—</span><span class="rate-c" id="y-2y-c">—</span></div>
+     <div class="rate-row"><span class="rate-t">5Y</span><span class="rate-v" id="y-5y">—</span><span class="rate-c" id="y-5y-c">—</span></div>
+     <div class="rate-row"><span class="rate-t">10Y</span><span class="rate-v" id="y-10y">—</span><span class="rate-c" id="y-10y-c">—</span></div>
+     <div class="rate-row"><span class="rate-t">30Y</span><span class="rate-v" id="y-30y">—</span><span class="rate-c" id="y-30y-c">—</span></div>
+    </div>
+   </div>
+   <div style="background:#090909;">
+    <div class="ph" style="font-size:10px;">CENTRAL BANKS <span class="ph-r">Policy Rates</span></div>
+    <div class="rate-row"><span class="rate-t" style="width:56px;font-size:9px;">FED</span><span class="rate-v">5.25–5.50%</span><span class="rate-c gry" style="font-size:9px;">ON HOLD</span></div>
+    <div class="rate-row"><span class="rate-t" style="width:56px;font-size:9px;">ECB</span><span class="rate-v">3.75%</span><span class="rate-c p" style="font-size:9px;">-25bp</span></div>
+    <div class="rate-row"><span class="rate-t" style="width:56px;font-size:9px;">BOE</span><span class="rate-v">5.00%</span><span class="rate-c gry" style="font-size:9px;">ON HOLD</span></div>
+    <div class="rate-row"><span class="rate-t" style="width:56px;font-size:9px;">BOJ</span><span class="rate-v">0.10%</span><span class="rate-c n" style="font-size:9px;">+25bp</span></div>
+    <div class="rate-row"><span class="rate-t" style="width:56px;font-size:9px;">PBC</span><span class="rate-v">3.45%</span><span class="rate-c gry" style="font-size:9px;">ON HOLD</span></div>
+    <div class="rate-row"><span class="rate-t" style="width:56px;font-size:9px;">BOC</span><span class="rate-v">4.75%</span><span class="rate-c p" style="font-size:9px;">-25bp</span></div>
+   </div>
+   <div style="background:#090909;">
+    <div class="ph" style="font-size:10px;">UPCOMING RELEASES</div>
+    <div class="rate-row"><span style="color:var(--cyan);font-size:9px;width:44px;flex-shrink:0;">Jun 18</span><span style="color:var(--text2);font-size:9px;flex:1;">FOMC Minutes</span><span style="color:var(--neg);font-size:8px;font-weight:700;">HIGH</span></div>
+    <div class="rate-row"><span style="color:var(--cyan);font-size:9px;width:44px;flex-shrink:0;">Jun 20</span><span style="color:var(--text2);font-size:9px;flex:1;">Jobless Claims</span><span style="color:#fbbf24;font-size:8px;font-weight:700;">MED</span></div>
+    <div class="rate-row"><span style="color:var(--cyan);font-size:9px;width:44px;flex-shrink:0;">Jun 25</span><span style="color:var(--text2);font-size:9px;flex:1;">Consumer Confidence</span><span style="color:#fbbf24;font-size:8px;font-weight:700;">MED</span></div>
+    <div class="rate-row"><span style="color:var(--cyan);font-size:9px;width:44px;flex-shrink:0;">Jun 27</span><span style="color:var(--text2);font-size:9px;flex:1;">PCE Price Index</span><span style="color:var(--neg);font-size:8px;font-weight:700;">HIGH</span></div>
+    <div class="rate-row"><span style="color:var(--cyan);font-size:9px;width:44px;flex-shrink:0;">Jul 2</span><span style="color:var(--text2);font-size:9px;flex:1;">Nonfarm Payrolls</span><span style="color:var(--neg);font-size:8px;font-weight:700;">HIGH</span></div>
+    <div class="rate-row"><span style="color:var(--cyan);font-size:9px;width:44px;flex-shrink:0;">Jul 10</span><span style="color:var(--text2);font-size:9px;flex:1;">CPI (June)</span><span style="color:var(--neg);font-size:8px;font-weight:700;">HIGH</span></div>
+   </div>
+  </div>
+ </div>
+</div>
+
+<!-- ═══ PANE: RESEARCH ═══ -->
+<div class="pane" id="pane-research">
+ <div class="res-tabs">
+  <button class="res-tab act" data-tab="rt-workspace" onclick="_resTab(this)">WORKSPACE</button>
+  <button class="res-tab" data-tab="rt-valuator" onclick="_resTab(this)">COMPANY VALUATOR</button>
+ </div>
+ <div class="res-tab-body" id="rt-workspace">
+ <div class="res-2col">
+  <div class="res-col" id="res-left" data-sp-min="360" style="flex:0 0 50%;min-width:360px;">
+   <div class="ph">RESEARCH NOTES <span class="ph-r">Private Workspace</span></div>
+   <div class="res-body">
+    <div style="font-size:9px;color:var(--text3);margin-bottom:6px;">THESIS &amp; NOTES — stored in browser</div>
+    <textarea class="res-ta" id="res-note" rows="10" placeholder="Enter your thesis, trade ideas, research notes..."></textarea>
+    <button class="res-btn" onclick="saveNote()">SAVE NOTE</button>
+    <div style="height:12px;"></div>
+    <div class="ph" style="margin:0 -10px 8px;">SAVED NOTES</div>
+    <div id="saved-notes"></div>
+   </div>
+  </div>
+  <div class="splitter-v" id="res-sv"></div>
+  <div class="res-col" id="res-right" style="flex:1;min-width:420px;">
+   <div class="ph ph-cyan">ASSET CORRELATION <span class="ph-r">Cross-Asset Analysis</span></div>
+   <div class="res-body">
+    <div style="font-size:9px;color:var(--text3);margin-bottom:8px;">COMPARE TWO ASSETS — 90-Day Normalized</div>
+    <div style="display:flex;gap:6px;margin-bottom:8px;">
+     <input class="chart-sin" type="text" id="corr-a" value="SPY" style="flex:1;" maxlength="20" spellcheck="false" autocomplete="off">
+     <span style="color:var(--text3);line-height:22px;font-size:10px;">vs</span>
+     <input class="chart-sin" type="text" id="corr-b" value="QQQ" style="flex:1;" maxlength="20" spellcheck="false" autocomplete="off">
+     <button class="go-btn" onclick="loadCorr()">RUN</button>
+    </div>
+    <div style="height:240px;background:#060d18;padding:6px;"><canvas id="corrCh"></canvas></div>
+    <div style="margin-top:8px;font-size:10px;" id="corr-stats"></div>
+    <div class="ph" style="margin:12px -10px 8px;font-size:9px;">FACTOR RELATIONSHIPS</div>
+    <div class="rate-row"><span style="color:var(--orange);font-size:9px;width:88px;flex-shrink:0;">DXY vs GOLD</span><span style="color:var(--text2);font-size:9px;flex:1;">Inverse correlation — dollar strength suppresses gold</span></div>
+    <div class="rate-row"><span style="color:var(--orange);font-size:9px;width:88px;flex-shrink:0;">VIX vs SPY</span><span style="color:var(--text2);font-size:9px;flex:1;">Negative correlation — fear gauge vs equity performance</span></div>
+    <div class="rate-row"><span style="color:var(--orange);font-size:9px;width:88px;flex-shrink:0;">10Y vs QQQ</span><span style="color:var(--text2);font-size:9px;flex:1;">Rate sensitivity — duration risk in tech equities</span></div>
+    <div class="rate-row"><span style="color:var(--orange);font-size:9px;width:88px;flex-shrink:0;">OIL vs XLE</span><span style="color:var(--text2);font-size:9px;flex:1;">Direct correlation — energy sector tracks crude</span></div>
+   </div>
+  </div>
+ </div>
+ </div><!-- /rt-workspace -->
+ <div class="res-tab-body" id="rt-valuator" style="display:none;">
+  <div class="val-wrap">
+   <div class="val-input-row">
+    <input class="chart-sin" type="text" id="val-ticker" value="NVDA" maxlength="12" style="width:80px;text-transform:uppercase;" spellcheck="false" autocomplete="off" onkeydown="if(event.key==='Enter')runValuator()">
+    <button class="res-btn" onclick="runValuator()">RUN ANALYSIS</button>
+    <span id="val-status" style="font-size:9px;margin-left:6px;"></span>
+   </div>
+   <div id="val-overview" class="val-overview-strip" style="display:none;"></div>
+   <div id="val-main" class="val-main-grid" style="display:none;">
+    <div class="val-col-l">
+     <div class="val-section"><div class="val-sh">VALUATION METRICS</div><div id="val-metrics"></div></div>
+     <div class="val-section"><div class="val-sh">SECTOR-RELATIVE VALUATION</div><div id="val-sector"></div></div>
+    </div>
+    <div class="val-col-r">
+     <div class="val-section"><div class="val-sh">PRICE TREND ANALYSIS</div><div id="val-trend"></div></div>
+     <div class="val-section"><div class="val-sh">NEWS SENTIMENT ENGINE</div><div id="val-news"></div></div>
+     <div class="val-section"><div class="val-sh">CATALYST TRACKER</div><div id="val-catalysts"></div></div>
+    </div>
+   </div>
+   <div id="val-verdict" class="val-verdict-bar" style="display:none;"></div>
+   <div id="val-bbr" class="val-bbr" style="display:none;"></div>
+   <div id="val-thesis" class="val-thesis-body" style="display:none;"></div>
+   <div class="val-disclaimer">This analysis uses simulated market data and should not be considered financial advice.</div>
+  </div>
+ </div>
+</div>
+
+<!-- ═══ PANE: MAP ═══ -->
+<div class="pane" id="pane-map">
+ <div class="map-tb">
+  <span class="map-tb-title">GLOBAL MAP</span>
+  <div class="map-tb-div"></div>
+  <button class="map-tb-tab act" onclick="mapSetTab(this)">INTELLIGENCE</button>
+  <button class="map-tb-tab" onclick="mapSetTab(this)">MACRO</button>
+  <button class="map-tb-tab" onclick="mapSetTab(this)">TRADE FLOWS</button>
+  <span class="map-tb-hint">Drag to rotate · Scroll to zoom</span>
+ </div>
+ <div id="map-body">
+  <div id="map-el"></div>
+  <div class="map-telemetry">
+   <div class="map-tel-hdr">
+    <span class="map-tel-title">TELEMETRY</span>
+    <span class="map-tel-count">241 NODES</span>
+   </div>
+   <div class="map-tel-empty">
+    <div class="map-tel-empty-h">NO TARGET LOCKED</div>
+    <div class="map-tel-empty-s">Select a region on the globe<br>to view telemetry</div>
+   </div>
+  </div>
+  <div class="map-status" style="font-size:9px;letter-spacing:0.12em;color:#5a5f64;font-family:'IBM Plex Mono',monospace;">
+   <span>MERIDIAN // GLOBAL INTELLIGENCE</span>
+   <div class="map-status-div"></div>
+   <span>LAT <span style="color:#bfc4c8;" id="map-lat">—</span></span>
+   <span>LNG <span style="color:#bfc4c8;" id="map-lng">—</span></span>
+   <span>ALT <span style="color:#bfc4c8;" id="map-alt">—</span></span>
+   <div class="map-status-div"></div>
+   <span>UTC <span style="color:#bfc4c8;" id="map-utc">—</span></span>
+   <div style="margin-left:auto;display:flex;align-items:center;gap:8px;">
+    <div class="map-live-dot"></div>
+    <span style="color:#9a9fa4;">LIVE GLOBE</span>
+   </div>
+  </div>
+ </div>
+</div>
+
+
+<!-- New workspace shell mounts here (Step 3+). Legacy .pane elements above stay
+     in the DOM as inert content shells once migrated (see legacy-tools.js). -->
+<div class="wsp-viewport" id="wspViewport" style="flex:1;min-height:0;overflow:hidden;position:relative;"></div>
+
+</div><!-- /tc -->
+</div><!-- /main -->
+
+<!-- WORKSPACE TAB BAR (new bottom tabs) -->
+<div class="wsp-tabbar" id="wspTabBar">
+ <div class="wsp-tabs" id="wspTabsList"></div>
+ <button class="wsp-tab-add" id="wspAddBtn" title="Add Workspace (Ctrl+T)">+</button>
+</div>
+
+<!-- STATUS BAR -->
+<div class="row-status">
+ <span class="sk">F1</span><span class="sv">Help</span>
+
+ <span class="sk">F5</span><span class="sv">Refresh</span>
+ <span class="sk">ESC</span><span class="sv">Back</span>
+ <span class="sk">TAB</span><span class="sv">Next</span>
+ <span style="margin-left:auto;color:var(--text3);font-size:9px;" id="st-r">PORTFOLIO DEMO · SIMULATED DATA</span>
+</div>
+
+<!-- SYSTEM MODAL -->
+<div class="modal-bg" id="sys-modal">
+ <div class="modal-box">
+  <div class="ph"><span id="sys-title">SYSTEM</span><span class="ph-r" style="cursor:pointer;" onclick="closeSys()">✕ CLOSE</span></div>
+  <div class="modal-body">
+   <div style="color:var(--text2);font-size:10px;margin-bottom:12px;line-height:1.7;">This module is available in a dedicated window. Your terminal session will remain active.</div>
+   <a id="sys-link" href="#" target="_blank" rel="noopener" class="res-btn" style="display:block;text-align:center;text-decoration:none;margin-bottom:8px;">OPEN IN NEW TAB →</a>
+   <button class="tf-btn" style="width:100%;margin-top:4px;" onclick="closeSys()">CANCEL</button>
+  </div>
+ </div>
+</div>
+
+<!-- WIDGET PICKER MODAL -->
+<!-- SETTINGS OVERLAY -->
+<div class="sov" id="settings-overlay">
+ <div class="sov-inner">
+  <div class="sov-hdr">
+   <span style="color:var(--orange);font-size:14px;font-weight:700;letter-spacing:1px;">&#9881; SETTINGS</span>
+   <button class="sov-close" onclick="closeSettings()">&#10005; CLOSE</button>
+  </div>
+
+  <!-- PROFILE -->
+  <div class="ph" style="margin-bottom:8px;">MEMBER PROFILE</div>
+  <div class="sov-section" style="display:flex;align-items:center;gap:14px;margin-bottom:14px;">
+   <div id="sov-avatar" style="width:40px;height:40px;background:var(--orange);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:#000;flex-shrink:0;">??</div>
+   <div>
+    <div id="sov-uname" style="color:var(--text);font-size:14px;font-weight:600;">—</div>
+    <div id="sov-meta" style="color:var(--text3);font-size:10px;margin-top:2px;">Role: — &nbsp;·&nbsp; Since: —</div>
+   </div>
+  </div>
+  <div class="sov-section" style="margin-bottom:14px;">
+   <div class="sov-lbl">USERNAME</div>
+   <div style="display:flex;gap:6px;">
+    <input id="sov-uname-in" class="chart-sin" type="text" style="flex:1;height:26px;font-size:12px;" placeholder="username">
+    <button class="go-btn" onclick="saveUsername()" style="font-size:11px;padding:2px 12px;">SAVE</button>
+   </div>
+   <div id="sov-save-msg" style="font-size:10px;color:var(--pos);margin-top:5px;display:none;">&#10003; Saved</div>
+  </div>
+
+  <!-- APPEARANCE -->
+  <div class="ph" style="margin-bottom:8px;">APPEARANCE</div>
+  <div class="sov-section" style="margin-bottom:14px;">
+   <div class="sov-lbl" style="margin-bottom:8px;">TEXT SIZE</div>
+   <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+    <button class="tf-btn font-sz-btn" data-sz="0.85" onclick="setFontScale(0.85)">XS</button>
+    <button class="tf-btn font-sz-btn" data-sz="0.92" onclick="setFontScale(0.92)">S</button>
+    <button class="tf-btn font-sz-btn act" data-sz="1" onclick="setFontScale(1)">M</button>
+    <button class="tf-btn font-sz-btn" data-sz="1.1" onclick="setFontScale(1.1)">L</button>
+    <button class="tf-btn font-sz-btn" data-sz="1.2" onclick="setFontScale(1.2)">XL</button>
+    <button class="tf-btn font-sz-btn" data-sz="1.35" onclick="setFontScale(1.35)">2X</button>
+    <span class="sz-preview" id="sz-preview">Sample &nbsp;12:34:56</span>
+   </div>
+   <div class="sov-lbl" style="margin-top:14px;margin-bottom:8px;">ACCENT COLOR</div>
+   <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+    <div class="color-swatch act" data-color="#ff8c00" onclick="setAccent('#ff8c00')" style="background:#ff8c00;" title="Orange"></div>
+    <div class="color-swatch" data-color="#00bcd4" onclick="setAccent('#00bcd4')" style="background:#00bcd4;" title="Cyan"></div>
+    <div class="color-swatch" data-color="#00e676" onclick="setAccent('#00e676')" style="background:#00e676;" title="Green"></div>
+    <div class="color-swatch" data-color="#ffd700" onclick="setAccent('#ffd700')" style="background:#ffd700;" title="Gold"></div>
+    <div class="color-swatch" data-color="#e040fb" onclick="setAccent('#e040fb')" style="background:#e040fb;" title="Purple"></div>
+    <div class="color-swatch" data-color="#f44336" onclick="setAccent('#f44336')" style="background:#f44336;" title="Red"></div>
+    <div class="color-swatch" data-color="#ffffff" onclick="setAccent('#ffffff')" style="background:#fff;" title="White"></div>
+    <div style="display:flex;align-items:center;gap:4px;">
+     <input type="color" id="custom-color" value="#ff8c00" style="width:28px;height:28px;padding:1px;border:1px solid #333;background:#111;cursor:pointer;" onchange="setAccent(this.value)">
+     <span style="font-size:10px;color:var(--text3);">Custom</span>
+    </div>
+   </div>
+  </div>
+
+  <!-- SYSTEM -->
+  <div class="ph" style="margin-bottom:8px;">SYSTEM</div>
+  <div class="sov-section" style="display:flex;flex-direction:column;gap:6px;">
+   <button class="tf-btn" style="padding:6px;color:var(--neg);border-color:#661a1a;font-size:11px;width:100%;" onclick="doLogout()">SIGN OUT</button>
+  </div>
+ </div>
+</div>
+
+<!-- SCRIPTS -->
+<script src="/terminal/legacy-ui.js?v=standalone-2"></script>
+
+<!-- MODULE: AUTH + LIVE DATA -->
+<script type="module" src="/terminal/bootstrap.js?v=standalone-2"></script>
+
+</body>
+</html>
+
+

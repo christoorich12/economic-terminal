@@ -1,0 +1,1 @@
+export async function mountGlobe(el){if(el)el.textContent='Global map is unavailable in the offline demo.';return {dispose(){}};}

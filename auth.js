@@ -1,0 +1,1 @@
+export const demoSession={user:{id:'demo-user',email:'demo@example.invalid',user_metadata:{username:'Demo'}},profile:{username:'Demo',role:'member',status:'approved'}};export async function requireAuth(){window._financialUserId='demo-user';return demoSession;}export async function logout(){location.assign('/');}export async function getUser(){return demoSession.user;}
