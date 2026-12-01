@@ -26,4 +26,8 @@ The dedicated ticker-command bar and interactive price-chart engine have been re
 
 ## Release status
 
-Private staging release. Some tools are intentionally unavailable or planned. Browser testing, complete Git-history credential scanning and third-party license review are required before publication. No original private repository history imported. AI-assisted development; third-party attribution must be retained.
+Public portfolio release prepared on December 1, 2026. The interface uses simulated data; some tools are intentionally unavailable or planned. Repository visibility is managed separately.
+
+The security audit covered all tracked source files and the complete available Git history. Gitleaks detected no secrets; the authentication and API adapters use local demo fixtures, and remote API writes are disabled. Automated tests, JavaScript syntax checks and the browser smoke test passed. These checks do not guarantee the absence of every possible vulnerability or secret.
+
+No original private repository history was imported. AI-assisted development. Original source remains proprietary and all rights reserved under [LICENSE](LICENSE). External components retain their own licenses; complete upstream notices, license texts and source links are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
