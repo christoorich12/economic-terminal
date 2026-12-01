@@ -11,7 +11,7 @@ import { OPTIONS_DEV_MODE_ALL } from './options-devbanner.js';
 import { getMockExpirations, getMockChain } from './options-mock.js';
 
 // While OPTIONS_DEV_MODE_ALL is on, every view in the Options workspace
-// reads through these two functions â€” gating here means Chain/Overview/
+// reads through these two functions — gating here means Chain/Overview/
 // Greeks/Expected Move/Volatility all get realistic generated data with zero
 // changes to their own fetch/render logic, and flipping the flag back is the
 // only change needed to reconnect the real backend.
@@ -46,7 +46,7 @@ export function dteFromExpiry(expiry) {
 }
 
 // Fetches the chain across up to N nearby expirations. Sequential, not
-// Promise.all â€” the chain endpoint has no batch mode, and firing N requests
+// Promise.all — the chain endpoint has no batch mode, and firing N requests
 // in parallel would burst past the same 30s cache/rate ceiling every other
 // panel shares. Missing expirations fail explicitly rather than presenting an
 // incomplete surface as if it covered the entire requested range.
@@ -67,7 +67,7 @@ export async function getChainAcrossExpirations(symbol, maxExpirations = 6, ttlM
 
 const ZERO_EPS = 1e-9;
 function looksLikeZeroFallback(c) {
-  // The Yahoo-fallback path hardcodes ALL FOUR base Greeks to exactly 0 â€”
+  // The Yahoo-fallback path hardcodes ALL FOUR base Greeks to exactly 0 —
   // a real contract essentially never has delta, gamma, theta, AND vega all
   // simultaneously zero while iv > 0, so this signature is safe to treat as
   // "the backend didn't compute Greeks for this contract."
@@ -77,7 +77,7 @@ function looksLikeZeroFallback(c) {
 
 // The single choke point every LIVE options view routes through for Greeks.
 // - Base Greeks (delta/gamma/theta/vega) are only recomputed when the
-//   contract shows the Yahoo-fallback zero signature â€” real Massive-provided
+//   contract shows the Yahoo-fallback zero signature — real Massive-provided
 //   Greeks are never overwritten.
 // - Higher-order Greeks (vanna/charm/vomma/speed/zomma/color) are ALWAYS
 //   computed client-side, since neither backend path ever supplies them.
